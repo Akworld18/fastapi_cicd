@@ -25,7 +25,15 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run tests
-        run: python -m pytest app/tests -v
+        run: python -m pytest app/tests -v --cov=app --cov-report=term-missing --cov-report=html:reports/coverage --cov-report=xml:reports/coverage.xml --junitxml=reports/junit.xml
+
+      - name: Upload SQLite test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sqlite-test-reports
+          path: reports/
+          if-no-files-found: warn
 
   postgres-test:
     runs-on: ubuntu-latest
@@ -54,4 +62,13 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: python -m pip install -r requirements.txt
-      - run: python -m pytest app/tests -v
+      - name: Run tests
+        run: python -m pytest app/tests -v --cov=app --cov-report=term-missing --cov-report=html:reports/coverage --cov-report=xml:reports/coverage.xml --junitxml=reports/junit.xml
+
+      - name: Upload PostgreSQL test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: postgres-test-reports
+          path: reports/
+          if-no-files-found: warn
